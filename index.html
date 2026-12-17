@@ -12,101 +12,14 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <h1>Live translation / リアルタイム翻訳</h1>
-      <form id="settings">
-        <div class="field">
-          <label for="target">Translate to / 翻訳先</label>
-          <select id="target">
-            <option value="en">English / 英語 (en)</option>
-            <option value="ja">Japanese / 日本語 (ja)</option>
-            <option value="zh">Chinese / 中国語 (zh)</option>
-            <option value="ko">Korean / 韓国語 (ko)</option>
-            <option value="id">Indonesian / インドネシア語 (id)</option>
-            <option value="th">Thai / タイ語 (th)</option>
-            <option value="vi">Vietnamese / ベトナム語 (vi)</option>
-            <option value="ms">Malay / マレー語 (ms)</option>
-            <option value="hi">Hindi / ヒンディー語 (hi)</option>
-          </select>
-        </div>
-        <div class="field">
-          <span>Translated audio / 翻訳音声</span>
-          <div class="audio">
-            <label class="check">
-              <input id="speak" type="checkbox" />
-              Play / 再生
-            </label>
-            <input
-              id="volume"
-              type="range"
-              min="0"
-              max="100"
-              step="5"
-              aria-label="Volume / 音量"
-            />
-            <output id="volume-value" for="volume"></output>
-          </div>
-        </div>
-        <button id="toggle" type="submit">Start / 開始</button>
-        <button id="share" type="button">Share / 共有</button>
-        <div class="field">
-          <span id="project-hint">Esc to exit / Esc で戻る</span>
-          <button id="project" type="button" aria-describedby="project-hint">
-            Project / 投影
-          </button>
-        </div>
-        <details id="more" class="more">
-          <summary>Settings / 設定</summary>
-          <div class="more-body">
-            <div class="field">
-              <label for="key">API key / API キー</label>
-              <input
-                id="key"
-                type="password"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                placeholder="Gemini API key"
-              />
-            </div>
-            <label class="check">
-              <input id="remember" type="checkbox" />
-              Remember on this device / この端末に保存
-            </label>
-            <div class="field">
-              <label for="model">Model / モデル</label>
-              <input
-                id="model"
-                list="models"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-              />
-              <datalist id="models">
-                <option value="gemini-4-live-translate"></option>
-                <option value="gemini-3.5-live-translate-preview"></option>
-              </datalist>
-            </div>
-            <div class="field">
-              <label for="mic">Microphone / マイク</label>
-              <select id="mic">
-                <option value="">Default mic / 既定のマイク</option>
-              </select>
-            </div>
-          </div>
-        </details>
-      </form>
-    </header>
-
     <main id="captions" aria-live="polite">
       <p class="placeholder">
         <span class="solo"
-          >Enter an API key and press Start. Translations of what you say appear
-          here.<br />
+          >Enter an API key in Settings and press ●. Translations of what you
+          say appear here.<br />
           <span lang="ja"
-            >API
-            キーを入力して「開始」を押すと、話した言葉の翻訳がここに表示される</span
+            >設定で API
+            キーを入力して ● を押すと、話した言葉の翻訳がここに表示される</span
           ></span
         >
         <span class="viewer"
@@ -119,6 +32,17 @@
     </main>
 
     <footer>
+      <button
+        id="toggle"
+        class="icon"
+        type="button"
+        aria-label="Start / 開始"
+        title="Start / 開始"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="7" />
+        </svg>
+      </button>
       <span id="status" role="status">Stopped / 停止中</span>
       <meter
         id="level"
@@ -128,18 +52,135 @@
         aria-label="Microphone level / マイクの入力レベル"
       ></meter>
       <span id="collab"></span>
-      <span class="note"
-        >Audio goes straight to Google's Gemini API. The API key never leaves
-        this page.
-        <span lang="ja"
-          >/ 音声は Google の Gemini API に直接送られる。API
-          キーはこのページの外に送られない</span
-        ></span
+      <span class="spacer"></span>
+      <button
+        id="settings-button"
+        class="icon"
+        type="button"
+        commandfor="settings"
+        command="toggle-popover"
+        aria-label="Settings / 設定"
+        title="Settings / 設定"
       >
-      <a href="https://github.com/kou029w/live-translate"
-        >Source / ソース (AGPL-3.0)</a
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="m9.25 22l-.4-3.2q-.325-.125-.612-.3t-.563-.375L4.7 19.375l-2.75-4.75l2.575-1.95Q4.5 12.5 4.5 12.338v-.675q0-.163.025-.338L1.95 9.375l2.75-4.75l2.975 1.25q.275-.2.575-.375t.6-.3l.4-3.2h5.5l.4 3.2q.325.125.613.3t.562.375l2.975-1.25l2.75 4.75l-2.575 1.95q.025.175.025.338v.674q0 .163-.05.338l2.575 1.95l-2.75 4.75l-2.95-1.25q-.275.2-.575.375t-.6.3l-.4 3.2zm2.8-6.5q1.45 0 2.475-1.025T15.55 12t-1.025-2.475T12.05 8.5q-1.475 0-2.488 1.025T8.55 12t1.013 2.475T12.05 15.5"
+          />
+        </svg>
+      </button>
+      <button
+        id="project"
+        class="icon"
+        type="button"
+        aria-label="Project / 投影"
+        aria-keyshortcuts="F"
+        title="Project (F) / 投影 (F)"
       >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M3 21v-5h2v3h3v2zm13 0v-2h3v-3h2v5zM3 8V3h5v2H5v3zm16 0V5h-3V3h5v5z"
+          />
+        </svg>
+      </button>
+      <button
+        id="share"
+        class="icon"
+        type="button"
+        commandfor="share-dialog"
+        command="show-modal"
+        aria-label="Share / 共有"
+        title="Share / 共有"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M17 22q-1.25 0-2.125-.875T14 19q0-.15.075-.7L7.05 14.2q-.4.375-.925.588T5 15q-1.25 0-2.125-.875T2 12t.875-2.125T5 9q.6 0 1.125.213t.925.587l7.025-4.1q-.05-.175-.062-.337T14 5q0-1.25.875-2.125T17 2t2.125.875T20 5t-.875 2.125T17 8q-.6 0-1.125-.213T14.95 7.2l-7.025 4.1q.05.175.063.338T8 12t-.012.363t-.063.337l7.025 4.1q.4-.375.925-.587T17 16q1.25 0 2.125.875T20 19t-.875 2.125T17 22"
+          />
+        </svg>
+      </button>
     </footer>
+
+    <form id="settings" popover aria-labelledby="settings-title">
+      <h1 id="settings-title">Settings / 設定</h1>
+      <div class="field">
+        <label for="target">Translate to / 翻訳先</label>
+        <select id="target">
+          <option value="en">English / 英語 (en)</option>
+          <option value="ja">Japanese / 日本語 (ja)</option>
+          <option value="zh">Chinese / 中国語 (zh)</option>
+          <option value="ko">Korean / 韓国語 (ko)</option>
+          <option value="id">Indonesian / インドネシア語 (id)</option>
+          <option value="th">Thai / タイ語 (th)</option>
+          <option value="vi">Vietnamese / ベトナム語 (vi)</option>
+          <option value="ms">Malay / マレー語 (ms)</option>
+          <option value="hi">Hindi / ヒンディー語 (hi)</option>
+        </select>
+      </div>
+      <div class="field">
+        <span>Translated audio / 翻訳音声</span>
+        <div class="audio">
+          <label class="check">
+            <input id="speak" type="checkbox" />
+            Play / 再生
+          </label>
+          <input
+            id="volume"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            aria-label="Volume / 音量"
+          />
+          <output id="volume-value" for="volume"></output>
+        </div>
+      </div>
+      <div class="field">
+        <label for="key">API key / API キー</label>
+        <input
+          id="key"
+          type="password"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="Gemini API key"
+        />
+      </div>
+      <label class="check">
+        <input id="remember" type="checkbox" />
+        Remember on this device / この端末に保存
+      </label>
+      <div class="field">
+        <label for="model">Model / モデル</label>
+        <input
+          id="model"
+          list="models"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <datalist id="models">
+          <option value="gemini-4-live-translate"></option>
+          <option value="gemini-3.5-live-translate-preview"></option>
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="mic">Microphone / マイク</label>
+        <select id="mic">
+          <option value="">Default mic / 既定のマイク</option>
+        </select>
+      </div>
+      <p class="note">
+        Audio goes straight to Google's Gemini API. The API key never leaves
+        this page.<br />
+        <span lang="ja"
+          >音声は Google の Gemini API に直接送られる。API
+          キーはこのページの外に送られない</span
+        ><br />
+        <a href="https://github.com/kou029w/live-translate"
+          >Source / ソース (AGPL-3.0)</a
+        >
+      </p>
+    </form>
 
     <dialog id="share-dialog" closedby="any" aria-labelledby="share-title">
       <h1 id="share-title">Share captions / 字幕を共有</h1>
@@ -161,10 +202,19 @@
         <button id="copy" type="button" autofocus>Copy / コピー</button>
       </div>
       <p id="copy-status" role="status"></p>
-      <form method="dialog" class="dialog-actions">
-        <button id="unshare" type="button">Stop sharing / 共有をやめる</button>
-        <button>Close / 閉じる</button>
-      </form>
+      <div class="dialog-actions">
+        <button
+          id="unshare"
+          type="button"
+          commandfor="share-dialog"
+          command="close"
+        >
+          Stop sharing / 共有をやめる
+        </button>
+        <button type="button" commandfor="share-dialog" command="close">
+          Close / 閉じる
+        </button>
+      </div>
     </dialog>
     <svg id="corner-qr" class="qr" aria-hidden="true"></svg>
 

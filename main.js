@@ -27,11 +27,9 @@ const ui = {
   volume: $("volume"),
   volumeValue: $("volume-value"),
   settings: $("settings"),
-  more: $("more"),
   toggle: $("toggle"),
   project: $("project"),
   captions: $("captions"),
-  share: $("share"),
   shareDialog: $("share-dialog"),
   shareUrl: $("share-url"),
   copy: $("copy"),
@@ -51,7 +49,8 @@ ui.model.value = saved.model ?? DEFAULT_MODEL;
 ui.target.value = saved.target ?? "en";
 ui.speak.checked = saved.speak ?? false;
 ui.volume.value = saved.volume ?? 100;
-ui.more.open = !ui.key.value && !location.hash;
+// API キーが未設定なら、最初に設定を開いて見せる
+if (!ui.key.value && !location.hash) ui.settings.showPopover();
 
 function save() {
   localStorage.setItem(
@@ -318,18 +317,14 @@ function drawQr(svg, text) {
   svg.replaceChildren(...paths);
 }
 
-ui.share.addEventListener("click", () => {
-  if (!provider) {
-    const secret = base64url(crypto.getRandomValues(new Uint8Array(16)));
-    history.replaceState(null, "", `#${secret}`);
-    join(secret);
-  }
-  ui.shareDialog.showModal();
+// 開閉は共有ボタンと閉じるボタンの command 属性に任せ、ここでは部屋の出入りだけを扱う
+ui.shareDialog.addEventListener("command", (event) => {
+  if (event.command !== "show-modal" || provider) return;
+  const secret = base64url(crypto.getRandomValues(new Uint8Array(16)));
+  history.replaceState(null, "", `#${secret}`);
+  join(secret);
 });
-ui.unshare.addEventListener("click", () => {
-  leave();
-  ui.shareDialog.close();
-});
+ui.unshare.addEventListener("click", leave);
 addEventListener("hashchange", () => location.reload());
 const secret = ROOM.exec(location.hash)?.[1];
 if (secret) join(secret);
@@ -518,7 +513,7 @@ function connect() {
 
 async function start() {
   if (!ui.key.value.trim()) {
-    ui.more.open = true;
+    if (!ui.settings.matches(":popover-open")) ui.settings.showPopover();
     ui.key.focus();
     setStatus("Enter an API key / API キーを入力する");
     return;
@@ -526,7 +521,7 @@ async function start() {
   save();
   running = true;
   resumeHandle = null;
-  ui.toggle.textContent = "Stop / 停止";
+  showToggle();
   for (const el of [ui.key, ui.model, ui.target, ui.mic])
     el.disabled = true;
   try {
@@ -579,22 +574,50 @@ function stop(message = "Stopped / 停止中") {
   ctx?.close();
   ctx = null;
   ui.level.value = 0;
-  ui.toggle.textContent = "Start / 開始";
+  showToggle();
   for (const el of [ui.key, ui.model, ui.target, ui.mic])
     el.disabled = false;
   setStatus(message);
 }
 
+// ● は止まっている間は開始、翻訳中（赤）は停止のボタン。
+// 状態ではなく押したときの動作をラベルで伝えるので、aria-pressed は付けない
+function showToggle() {
+  const label = running ? "Stop / 停止" : "Start / 開始";
+  ui.toggle.setAttribute("aria-label", label);
+  ui.toggle.title = label;
+  ui.toggle.dataset.running = running;
+}
+showToggle();
+ui.toggle.addEventListener("click", () => (running ? stop() : start()));
 ui.settings.addEventListener("submit", (event) => {
   event.preventDefault();
-  running ? stop() : start();
+  ui.settings.hidePopover();
 });
-ui.project.addEventListener("click", async () => {
+
+async function project() {
   document.body.classList.add("projecting");
   await document.documentElement.requestFullscreen?.().catch(() => {});
-});
+}
+function unproject() {
+  document.body.classList.remove("projecting");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+ui.project.addEventListener("click", project);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") document.body.classList.remove("projecting");
+  // 入力中や修飾キーつきのときは F を奪わない
+  if (
+    e.key.toLowerCase() !== "f" ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.isComposing ||
+    e.target.closest?.("input, select, textarea, [contenteditable], dialog")
+  )
+    return;
+  e.preventDefault();
+  document.body.classList.contains("projecting") ? unproject() : project();
 });
 document.addEventListener("fullscreenchange", () => {
   if (!document.fullscreenElement)

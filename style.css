@@ -16,7 +16,7 @@ html {
 
 body {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   grid-template-columns: minmax(0, 1fr);
   block-size: 100dvh;
   max-inline-size: none;
@@ -24,25 +24,48 @@ body {
   padding: 0;
 }
 
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-block-small) var(--space-inline-default);
-  align-items: end;
-  padding-block: var(--space-block-small);
-  padding-inline: var(--space-inline-default);
-  border-block-end: 1px solid var(--color-border);
-
-  h1 {
-    align-self: center;
-    margin: 0;
-    margin-inline-end: auto;
-    font-size: var(--text-large);
-  }
-}
-
 #settings {
-  display: contents;
+  /* フッターの設定ボタンの上に開く */
+  position: fixed;
+  inset: auto var(--space-inline-default) 3.25rem auto;
+  inline-size: min(22rem, 100% - 2 * var(--space-inline-default));
+  max-block-size: calc(100dvh - 5rem);
+  margin: 0;
+  padding: var(--space-inline-default);
+  overflow-y: auto;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.15);
+
+  &:popover-open {
+    display: grid;
+    gap: var(--space-block-small);
+  }
+  /* 対応ブラウザーでは歯車ボタンに結び付け、ボタンの上に右端をそろえて開く。
+     非対応なら上の固定位置のまま */
+  @supports (position-area: top) {
+    position-anchor: --settings;
+    position-area: top span-left;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    margin-block: 0.25rem;
+    max-block-size: calc(100% - 0.5rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--text-default);
+  }
+  .note {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+
+    a {
+      color: inherit;
+    }
+  }
 }
 
 .field {
@@ -59,15 +82,11 @@ header {
   }
 }
 
-#key {
-  inline-size: 16em;
-}
-
 .check {
   display: flex;
   gap: var(--space-inline-small);
   align-items: center;
-  min-block-size: calc(var(--text-default) * 3);
+  min-block-size: calc(var(--text-default) * 2.5);
   margin: 0;
   color: var(--color-text);
 }
@@ -76,7 +95,6 @@ header {
   display: flex;
   gap: var(--space-inline-small);
   align-items: center;
-  min-block-size: calc(var(--text-default) * 3);
   font-size: var(--text-default);
 
   output {
@@ -86,37 +104,8 @@ header {
 }
 
 #volume {
-  inline-size: 8em;
-}
-
-/* 入力欄と高さをそろえる */
-#settings button {
-  min-block-size: calc(var(--text-default) * 3);
-  padding-block: 0;
-}
-
-/* Start と Stop で幅が変わらないようにする */
-#toggle {
-  min-inline-size: 7em;
-}
-
-.more {
-  flex-basis: 100%;
-  font-size: var(--text-small);
-  color: var(--color-text-secondary);
-
-  summary {
-    inline-size: fit-content;
-    cursor: pointer;
-  }
-}
-
-.more-body {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-block-small) var(--space-inline-default);
-  align-items: end;
-  padding-block-start: var(--space-block-small);
+  flex: 1;
+  min-inline-size: 0;
 }
 
 main {
@@ -184,41 +173,73 @@ body.shared .placeholder .solo {
 
 footer {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-block-tiny) var(--space-inline-default);
+  gap: var(--space-inline-small);
   align-items: center;
-  padding-block: var(--space-block-small);
-  padding-inline: var(--space-inline-default);
+  padding-block: 0.25rem;
+  padding-inline: var(--space-inline-small);
   font-size: var(--text-small);
   color: var(--color-text-secondary);
   border-block-start: 1px solid var(--color-border);
 
-  .note {
-    flex: 1 1 20em;
-    text-align: end;
-  }
-  a {
-    color: inherit;
+  .spacer {
+    flex: 1;
   }
 }
 
-#status {
+/* フッターの控えめなアイコンボタン */
+.icon {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
 
-  &::before {
-    /* 1 行目は "/" 構文の非対応ブラウザー向け */
-    content: "●";
-    content: "●" / "";
-    margin-inline-end: var(--space-inline-small);
-    color: var(--color-border);
+  svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: currentColor;
   }
-  &[data-state="live"]::before {
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"] {
+    color: var(--color-text);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+#settings-button {
+  anchor-name: --settings;
+}
+
+#toggle {
+  color: var(--color-border);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-text-secondary);
+  }
+  &[data-running="true"] {
     color: var(--color-danger);
   }
 }
 
+#status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #level {
-  inline-size: 7.5rem;
+  flex-shrink: 0;
+  inline-size: 5rem;
   block-size: 0.5em;
 }
 
@@ -300,8 +321,8 @@ body.projecting {
   main {
     scrollbar-width: none;
   }
-  header,
-  footer {
+  footer,
+  #settings {
     display: none;
   }
 
