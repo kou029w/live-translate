@@ -3,7 +3,7 @@
 [![Deploy to Cloudflare][cloudflare-button]][cloudflare-deploy]
 
 [cloudflare-button]: https://deploy.workers.cloudflare.com/button
-[cloudflare-deploy]: https://deploy.workers.cloudflare.com/?url=https://github.com/fogtype/live-translate
+[cloudflare-deploy]: https://deploy.workers.cloudflare.com/?url=https://github.com/kou029w/live-translate
 
 Gemini Live API で話した言葉を字幕にする。「共有」で URL と QR コードを出し、開いた人と字幕を同期して直せる。
 
