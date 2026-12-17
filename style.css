@@ -27,8 +27,9 @@ body {
 #settings {
   /* フッターの設定ボタンの上に開く */
   position: fixed;
-  inset: auto var(--space-inline-default) 3.25rem auto;
-  inline-size: min(22rem, 100% - 2 * var(--space-inline-default));
+  inset: auto var(--space-inline-small) 3.25rem auto;
+  /* 幅は画面を基準にする。歯車より左の領域を基準にすると、狭い画面で細くなりすぎる */
+  inline-size: min(22rem, 100vw - 2 * var(--space-inline-small));
   max-block-size: calc(100dvh - 5rem);
   margin: 0;
   padding: var(--space-inline-default);
@@ -40,10 +41,16 @@ body {
 
   &:popover-open {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-block-small);
   }
+  /* 入力欄を既定の幅ではなく、パネルの幅に合わせる */
+  :is(input:not([type="checkbox"], [type="range"]), select) {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
   /* 対応ブラウザーでは歯車ボタンに結び付け、ボタンの上に右端をそろえて開く。
-     非対応なら上の固定位置のまま */
+     入りきらない幅は画面内に収まるよう横にずれる。非対応なら上の固定位置のまま */
   @supports (position-area: top) {
     position-anchor: --settings;
     position-area: top span-left;
