@@ -287,6 +287,10 @@ footer {
   button {
     flex-shrink: 0;
   }
+  /* ボタンが閉じるだけのときも右に置く */
+  > :only-child {
+    margin-inline-start: auto;
+  }
 }
 
 #unshare {
