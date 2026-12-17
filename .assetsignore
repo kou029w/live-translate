@@ -1,0 +1,14 @@
+.assetsignore
+.dev.vars
+.dev.vars.example
+.gitignore
+LICENSE
+.wrangler
+README.md
+node_modules
+package-lock.json
+package.json
+renovate.json
+scripts
+server
+wrangler.jsonc

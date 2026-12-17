@@ -1,0 +1,320 @@
+/* @fogtype/css（npm run vendor で同梱）を土台にする。
+   レイヤーに入れ、このファイルの指定を詳細度に関係なく優先させる */
+@import url("vendor/fogtype.css") layer(fogtype);
+
+:root {
+  color-scheme: light;
+  /* @fogtype/css にない、部品どうしの狭い間隔 */
+  --space-inline-small: 0.5rem;
+  --qr-corner: clamp(6rem, 4rem + 6vw, 10rem);
+}
+
+/* @fogtype/css は max(20px, 100%) に大きくするので、ブラウザーの既定（通常 16px）に戻す */
+html {
+  font-size: revert;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100dvh;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-block-small) var(--space-inline-default);
+  align-items: end;
+  padding-block: var(--space-block-small);
+  padding-inline: var(--space-inline-default);
+  border-block-end: 1px solid var(--color-border);
+
+  h1 {
+    align-self: center;
+    margin: 0;
+    margin-inline-end: auto;
+    font-size: var(--text-large);
+  }
+}
+
+#settings {
+  display: contents;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-block-tiny);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+
+  > label {
+    margin: 0;
+  }
+  :is(input, select, button) {
+    font-size: var(--text-default);
+  }
+}
+
+#key {
+  inline-size: 16em;
+}
+
+.check {
+  display: flex;
+  gap: var(--space-inline-small);
+  align-items: center;
+  min-block-size: calc(var(--text-default) * 3);
+  margin: 0;
+  color: var(--color-text);
+}
+
+.audio {
+  display: flex;
+  gap: var(--space-inline-small);
+  align-items: center;
+  min-block-size: calc(var(--text-default) * 3);
+  font-size: var(--text-default);
+
+  output {
+    min-inline-size: 4ch;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+#volume {
+  inline-size: 8em;
+}
+
+/* 入力欄と高さをそろえる */
+#settings button {
+  min-block-size: calc(var(--text-default) * 3);
+  padding-block: 0;
+}
+
+/* Start と Stop で幅が変わらないようにする */
+#toggle {
+  min-inline-size: 7em;
+}
+
+.more {
+  flex-basis: 100%;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+
+  summary {
+    inline-size: fit-content;
+    cursor: pointer;
+  }
+}
+
+.more-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-block-small) var(--space-inline-default);
+  align-items: end;
+  padding-block-start: var(--space-block-small);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  min-block-size: 0;
+  padding-block: var(--space-block-default);
+  padding-inline: clamp(1rem, 4vw, 3rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to bottom, transparent, black 4lh);
+
+  > * {
+    margin-block: 0;
+  }
+  > :first-child {
+    margin-block-start: auto;
+  }
+}
+
+.line {
+  text-wrap: pretty;
+
+  .target,
+  .source {
+    display: block;
+    max-inline-size: 50ch;
+  }
+  .target {
+    font-size: clamp(2rem, 1rem + 3vw, 4rem);
+    line-height: 1.35;
+  }
+  .source {
+    font-size: clamp(1rem, 0.75rem + 1vw, 1.625rem);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  &:not(:last-child) {
+    opacity: 0.45;
+
+    .target {
+      font-size: clamp(1.25rem, 0.75rem + 1.5vw, 2.25rem);
+    }
+    .source {
+      display: none;
+    }
+  }
+
+  [contenteditable] {
+    border-radius: var(--radius);
+    outline-offset: 0.25em;
+  }
+}
+
+.placeholder {
+  font-size: var(--text-large);
+  color: var(--color-text-secondary);
+}
+
+body:not(.shared) :is(#collab, .placeholder .viewer),
+body.shared .placeholder .solo {
+  display: none;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-block-tiny) var(--space-inline-default);
+  align-items: center;
+  padding-block: var(--space-block-small);
+  padding-inline: var(--space-inline-default);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+  border-block-start: 1px solid var(--color-border);
+
+  .note {
+    flex: 1 1 20em;
+    text-align: end;
+  }
+  a {
+    color: inherit;
+  }
+}
+
+#status {
+  flex-shrink: 0;
+
+  &::before {
+    /* 1 行目は "/" 構文の非対応ブラウザー向け */
+    content: "●";
+    content: "●" / "";
+    margin-inline-end: var(--space-inline-small);
+    color: var(--color-border);
+  }
+  &[data-state="live"]::before {
+    color: var(--color-danger);
+  }
+}
+
+#level {
+  inline-size: 7.5rem;
+  block-size: 0.5em;
+}
+
+#collab {
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+#share-dialog {
+  inline-size: min(26rem, 100% - 2rem);
+  padding: var(--space-inline-large);
+  color: var(--color-text);
+  border: none;
+  border-radius: var(--radius);
+
+  h1 {
+    margin-block: 0 var(--space-block-small);
+    font-size: var(--text-large);
+  }
+  p {
+    margin-block: 0 var(--space-block-small);
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+  #copy-status {
+    min-block-size: 1lh;
+    margin-block: var(--space-block-tiny);
+  }
+  &:modal {
+    overscroll-behavior: contain;
+  }
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+.qr {
+  display: block;
+  aspect-ratio: 1;
+}
+
+#qr {
+  inline-size: min(16rem, 100%);
+  margin-block: 0 var(--space-block-small);
+  margin-inline: auto;
+}
+
+.copy-row {
+  display: flex;
+  gap: var(--space-inline-small);
+
+  input {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-inline-small);
+  justify-content: space-between;
+
+  /* 文字を折り返さず、ボタンごと次の行へ送る */
+  button {
+    flex-shrink: 0;
+  }
+}
+
+#corner-qr {
+  display: none;
+}
+
+body.projecting {
+  grid-template-rows: 1fr;
+
+  main {
+    scrollbar-width: none;
+  }
+  header,
+  footer {
+    display: none;
+  }
+
+  &.shared {
+    main {
+      padding-inline-end: calc(var(--qr-corner) + 2rem);
+    }
+    #corner-qr {
+      position: fixed;
+      inset-block-end: 1rem;
+      inset-inline-end: 1rem;
+      display: block;
+      inline-size: var(--qr-corner);
+    }
+  }
+}

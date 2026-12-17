@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- 共同編集サーバーの URL。空ならこのページの配信元 -->
+    <meta name="collab-server" content="" />
+    <title>Live translation / リアルタイム翻訳</title>
+    <!-- style.css が @import する @fogtype/css を先に取りに行く -->
+    <link rel="preload" as="style" href="vendor/fogtype.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Live translation / リアルタイム翻訳</h1>
+      <form id="settings">
+        <div class="field">
+          <label for="target">Translate to / 翻訳先</label>
+          <select id="target">
+            <option value="en">English / 英語 (en)</option>
+            <option value="ja">Japanese / 日本語 (ja)</option>
+            <option value="zh">Chinese / 中国語 (zh)</option>
+            <option value="ko">Korean / 韓国語 (ko)</option>
+            <option value="id">Indonesian / インドネシア語 (id)</option>
+            <option value="th">Thai / タイ語 (th)</option>
+            <option value="vi">Vietnamese / ベトナム語 (vi)</option>
+            <option value="ms">Malay / マレー語 (ms)</option>
+            <option value="hi">Hindi / ヒンディー語 (hi)</option>
+          </select>
+        </div>
+        <div class="field">
+          <span>Translated audio / 翻訳音声</span>
+          <div class="audio">
+            <label class="check">
+              <input id="speak" type="checkbox" />
+              Play / 再生
+            </label>
+            <input
+              id="volume"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              aria-label="Volume / 音量"
+            />
+            <output id="volume-value" for="volume"></output>
+          </div>
+        </div>
+        <button id="toggle" type="submit">Start / 開始</button>
+        <button id="share" type="button">Share / 共有</button>
+        <div class="field">
+          <span id="project-hint">Esc to exit / Esc で戻る</span>
+          <button id="project" type="button" aria-describedby="project-hint">
+            Project / 投影
+          </button>
+        </div>
+        <details id="more" class="more">
+          <summary>Settings / 設定</summary>
+          <div class="more-body">
+            <div class="field">
+              <label for="key">API key / API キー</label>
+              <input
+                id="key"
+                type="password"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="Gemini API key"
+              />
+            </div>
+            <label class="check">
+              <input id="remember" type="checkbox" />
+              Remember on this device / この端末に保存
+            </label>
+            <div class="field">
+              <label for="model">Model / モデル</label>
+              <input
+                id="model"
+                list="models"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
+              <datalist id="models">
+                <option value="gemini-4-live-translate"></option>
+                <option value="gemini-3.5-live-translate-preview"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="mic">Microphone / マイク</label>
+              <select id="mic">
+                <option value="">Default mic / 既定のマイク</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </form>
+    </header>
+
+    <main id="captions" aria-live="polite">
+      <p class="placeholder">
+        <span class="solo"
+          >Enter an API key and press Start. Translations of what you say appear
+          here.<br />
+          <span lang="ja"
+            >API
+            キーを入力して「開始」を押すと、話した言葉の翻訳がここに表示される</span
+          ></span
+        >
+        <span class="viewer"
+          >Waiting for captions. Click a caption to correct it.<br />
+          <span lang="ja"
+            >字幕を待っている。字幕をクリックすると直せる</span
+          ></span
+        >
+      </p>
+    </main>
+
+    <footer>
+      <span id="status" role="status">Stopped / 停止中</span>
+      <meter
+        id="level"
+        min="0"
+        max="1"
+        value="0"
+        aria-label="Microphone level / マイクの入力レベル"
+      ></meter>
+      <span id="collab"></span>
+      <span class="note"
+        >Audio goes straight to Google's Gemini API. The API key never leaves
+        this page.
+        <span lang="ja"
+          >/ 音声は Google の Gemini API に直接送られる。API
+          キーはこのページの外に送られない</span
+        ></span
+      >
+      <a href="https://github.com/fogtype/live-translate"
+        >Source / ソース (AGPL-3.0)</a
+      >
+    </footer>
+
+    <dialog id="share-dialog" closedby="any" aria-labelledby="share-title">
+      <h1 id="share-title">Share captions / 字幕を共有</h1>
+      <p>
+        Anyone with this link can view and correct the captions live. The link
+        is the key, so share it only with your audience.<br />
+        <span lang="ja"
+          >このリンクを知る人は誰でも、字幕をリアルタイムに見て直せる。リンクが鍵なので、聴衆にだけ伝える</span
+        >
+      </p>
+      <svg
+        id="qr"
+        class="qr"
+        role="img"
+        aria-label="QR code of the link / リンクの QR コード"
+      ></svg>
+      <div class="copy-row">
+        <input id="share-url" type="url" readonly aria-label="Link / リンク" />
+        <button id="copy" type="button" autofocus>Copy / コピー</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <form method="dialog" class="dialog-actions">
+        <button id="unshare" type="button">Stop sharing / 共有をやめる</button>
+        <button>Close / 閉じる</button>
+      </form>
+    </dialog>
+    <svg id="corner-qr" class="qr" aria-hidden="true"></svg>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
