@@ -24,50 +24,50 @@ body {
   padding: 0;
 }
 
-#settings {
-  /* フッターの設定ボタンの上に開く */
-  position: fixed;
-  inset: auto var(--space-inline-small) 3.25rem auto;
-  /* 幅は画面を基準にする。歯車より左の領域を基準にすると、狭い画面で細くなりすぎる */
-  inline-size: min(22rem, 100vw - 2 * var(--space-inline-small));
-  max-block-size: calc(100dvh - 5rem);
-  margin: 0;
-  padding: var(--space-inline-default);
-  overflow-y: auto;
+/* 設定と共有は同じ見た目のモーダルにする */
+dialog {
+  inline-size: min(26rem, 100% - 2rem);
+  padding: var(--space-inline-large);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  border: none;
   border-radius: var(--radius);
-  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.15);
 
-  &:popover-open {
+  h1 {
+    margin-block: 0 var(--space-block-small);
+    font-size: var(--text-large);
+  }
+  p {
+    margin-block: 0 var(--space-block-small);
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+  &:modal {
+    overscroll-behavior: contain;
+  }
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+#settings {
+  form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-block-small);
   }
-  /* 入力欄を既定の幅ではなく、パネルの幅に合わせる */
+  h1 {
+    margin: 0;
+  }
+  /* 入力欄を既定の幅ではなく、ダイアログの幅に合わせる */
   :is(input:not([type="checkbox"], [type="range"]), select) {
     inline-size: 100%;
     min-inline-size: 0;
   }
-  /* 対応ブラウザーでは歯車ボタンに結び付け、ボタンの上に右端をそろえて開く。
-     入りきらない幅は画面内に収まるよう横にずれる。非対応なら上の固定位置のまま */
-  @supports (position-area: top) {
-    position-anchor: --settings;
-    position-area: top span-left;
-    position-try-fallbacks: flip-block;
-    inset: auto;
-    margin-block: 0.25rem;
-    max-block-size: calc(100% - 0.5rem);
-  }
-  h1 {
-    margin: 0;
-    font-size: var(--text-default);
-  }
   .note {
     margin: 0;
     font-size: var(--text-small);
-    color: var(--color-text-secondary);
-    text-wrap: pretty;
 
     a {
       color: inherit;
@@ -222,10 +222,6 @@ footer {
   }
 }
 
-#settings-button {
-  anchor-name: --settings;
-}
-
 #toggle {
   color: var(--color-border);
 
@@ -255,34 +251,9 @@ footer {
   white-space: nowrap;
 }
 
-#share-dialog {
-  inline-size: min(26rem, 100% - 2rem);
-  padding: var(--space-inline-large);
-  color: var(--color-text);
-  border: none;
-  border-radius: var(--radius);
-
-  h1 {
-    margin-block: 0 var(--space-block-small);
-    font-size: var(--text-large);
-  }
-  p {
-    margin-block: 0 var(--space-block-small);
-    color: var(--color-text-secondary);
-    text-wrap: pretty;
-  }
-  #copy-status {
-    min-block-size: 1lh;
-    margin-block: var(--space-block-tiny);
-  }
-  &:modal {
-    overscroll-behavior: contain;
-  }
-  &::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
-    background: rgb(0 0 0 / 0.5);
-  }
+#copy-status {
+  min-block-size: 1lh;
+  margin-block: var(--space-block-tiny);
 }
 
 .qr {
@@ -310,12 +281,17 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-inline-small);
-  justify-content: space-between;
+  justify-content: flex-end;
 
   /* 文字を折り返さず、ボタンごと次の行へ送る */
   button {
     flex-shrink: 0;
   }
+}
+
+/* 共有をやめるは左に離して置く */
+#unshare {
+  margin-inline-end: auto;
 }
 
 #corner-qr {
@@ -328,8 +304,7 @@ body.projecting {
   main {
     scrollbar-width: none;
   }
-  footer,
-  #settings {
+  footer {
     display: none;
   }
 

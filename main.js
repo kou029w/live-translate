@@ -50,7 +50,7 @@ ui.target.value = saved.target ?? "en";
 ui.speak.checked = saved.speak ?? false;
 ui.volume.value = saved.volume ?? 100;
 // API キーが未設定なら、最初に設定を開いて見せる
-if (!ui.key.value && !location.hash) ui.settings.showPopover();
+if (!ui.key.value && !location.hash) ui.settings.showModal();
 
 function save() {
   localStorage.setItem(
@@ -331,17 +331,19 @@ if (secret) join(secret);
 
 // closedby 非対応ブラウザー（Safari）向け
 if (!("closedBy" in HTMLDialogElement.prototype)) {
-  const outside = ({ clientX: x, clientY: y }) => {
-    const r = ui.shareDialog.getBoundingClientRect();
-    return x < r.left || x > r.right || y < r.top || y > r.bottom;
-  };
-  let pressedOutside = false;
-  ui.shareDialog.addEventListener("pointerdown", (e) => {
-    pressedOutside = outside(e);
-  });
-  ui.shareDialog.addEventListener("pointerup", (e) => {
-    if (pressedOutside && outside(e)) ui.shareDialog.close();
-  });
+  for (const dialog of [ui.settings, ui.shareDialog]) {
+    const outside = ({ clientX: x, clientY: y }) => {
+      const r = dialog.getBoundingClientRect();
+      return x < r.left || x > r.right || y < r.top || y > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (e) => {
+      pressedOutside = outside(e);
+    });
+    dialog.addEventListener("pointerup", (e) => {
+      if (pressedOutside && outside(e)) dialog.close();
+    });
+  }
 }
 
 let copyTimer = 0;
@@ -513,7 +515,7 @@ function connect() {
 
 async function start() {
   if (!ui.key.value.trim()) {
-    if (!ui.settings.matches(":popover-open")) ui.settings.showPopover();
+    if (!ui.settings.open) ui.settings.showModal();
     ui.key.focus();
     setStatus("Enter an API key / API キーを入力する");
     return;
@@ -590,10 +592,6 @@ function showToggle() {
 }
 showToggle();
 ui.toggle.addEventListener("click", () => (running ? stop() : start()));
-ui.settings.addEventListener("submit", (event) => {
-  event.preventDefault();
-  ui.settings.hidePopover();
-});
 
 async function project() {
   document.body.classList.add("projecting");

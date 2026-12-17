@@ -18,8 +18,8 @@
           >Enter an API key in Settings and press ●. Translations of what you
           say appear here.<br />
           <span lang="ja"
-            >設定で API
-            キーを入力して ● を押すと、話した言葉の翻訳がここに表示される</span
+            >設定で API キーを入力して ●
+            を押すと、話した言葉の翻訳がここに表示される</span
           ></span
         >
         <span class="viewer"
@@ -58,7 +58,7 @@
         class="icon"
         type="button"
         commandfor="settings"
-        command="toggle-popover"
+        command="show-modal"
         aria-label="Settings / 設定"
         title="Settings / 設定"
       >
@@ -99,88 +99,93 @@
       </button>
     </footer>
 
-    <form id="settings" popover aria-labelledby="settings-title">
-      <h1 id="settings-title">Settings / 設定</h1>
-      <div class="field">
-        <label for="target">Translate to / 翻訳先</label>
-        <select id="target">
-          <option value="en">English / 英語 (en)</option>
-          <option value="ja">Japanese / 日本語 (ja)</option>
-          <option value="zh">Chinese / 中国語 (zh)</option>
-          <option value="ko">Korean / 韓国語 (ko)</option>
-          <option value="id">Indonesian / インドネシア語 (id)</option>
-          <option value="th">Thai / タイ語 (th)</option>
-          <option value="vi">Vietnamese / ベトナム語 (vi)</option>
-          <option value="ms">Malay / マレー語 (ms)</option>
-          <option value="hi">Hindi / ヒンディー語 (hi)</option>
-        </select>
-      </div>
-      <div class="field">
-        <span>Translated audio / 翻訳音声</span>
-        <div class="audio">
-          <label class="check">
-            <input id="speak" type="checkbox" />
-            Play / 再生
-          </label>
-          <input
-            id="volume"
-            type="range"
-            min="0"
-            max="100"
-            step="5"
-            aria-label="Volume / 音量"
-          />
-          <output id="volume-value" for="volume"></output>
+    <dialog id="settings" closedby="any" aria-labelledby="settings-title">
+      <form method="dialog">
+        <h1 id="settings-title">Settings / 設定</h1>
+        <div class="field">
+          <label for="target">Translate to / 翻訳先</label>
+          <select id="target">
+            <option value="en">English / 英語 (en)</option>
+            <option value="ja">Japanese / 日本語 (ja)</option>
+            <option value="zh">Chinese / 中国語 (zh)</option>
+            <option value="ko">Korean / 韓国語 (ko)</option>
+            <option value="id">Indonesian / インドネシア語 (id)</option>
+            <option value="th">Thai / タイ語 (th)</option>
+            <option value="vi">Vietnamese / ベトナム語 (vi)</option>
+            <option value="ms">Malay / マレー語 (ms)</option>
+            <option value="hi">Hindi / ヒンディー語 (hi)</option>
+          </select>
         </div>
-      </div>
-      <div class="field">
-        <label for="key">API key / API キー</label>
-        <input
-          id="key"
-          type="password"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="none"
-          spellcheck="false"
-          placeholder="Gemini API key"
-        />
-      </div>
-      <label class="check">
-        <input id="remember" type="checkbox" />
-        Remember on this device / この端末に保存
-      </label>
-      <div class="field">
-        <label for="model">Model / モデル</label>
-        <input
-          id="model"
-          list="models"
-          autocorrect="off"
-          autocapitalize="none"
-          spellcheck="false"
-        />
-        <datalist id="models">
-          <option value="gemini-4-live-translate"></option>
-          <option value="gemini-3.5-live-translate-preview"></option>
-        </datalist>
-      </div>
-      <div class="field">
-        <label for="mic">Microphone / マイク</label>
-        <select id="mic">
-          <option value="">Default mic / 既定のマイク</option>
-        </select>
-      </div>
-      <p class="note">
-        Audio goes straight to Google's Gemini API. The API key never leaves
-        this page.<br />
-        <span lang="ja"
-          >音声は Google の Gemini API に直接送られる。API
-          キーはこのページの外に送られない</span
-        ><br />
-        <a href="https://github.com/kou029w/live-translate"
-          >Source / ソース (AGPL-3.0)</a
-        >
-      </p>
-    </form>
+        <div class="field">
+          <span>Translated audio / 翻訳音声</span>
+          <div class="audio">
+            <label class="check">
+              <input id="speak" type="checkbox" />
+              Play / 再生
+            </label>
+            <input
+              id="volume"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              aria-label="Volume / 音量"
+            />
+            <output id="volume-value" for="volume"></output>
+          </div>
+        </div>
+        <div class="field">
+          <label for="key">API key / API キー</label>
+          <input
+            id="key"
+            type="password"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Gemini API key"
+          />
+        </div>
+        <label class="check">
+          <input id="remember" type="checkbox" />
+          Remember on this device / この端末に保存
+        </label>
+        <div class="field">
+          <label for="model">Model / モデル</label>
+          <input
+            id="model"
+            list="models"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+          />
+          <datalist id="models">
+            <option value="gemini-4-live-translate"></option>
+            <option value="gemini-3.5-live-translate-preview"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="mic">Microphone / マイク</label>
+          <select id="mic">
+            <option value="">Default mic / 既定のマイク</option>
+          </select>
+        </div>
+        <p class="note">
+          Audio goes straight to Google's Gemini API. The API key never leaves
+          this page.<br />
+          <span lang="ja"
+            >音声は Google の Gemini API に直接送られる。API
+            キーはこのページの外に送られない</span
+          ><br />
+          <a href="https://github.com/kou029w/live-translate"
+            >Source / ソース (AGPL-3.0)</a
+          >
+        </p>
+        <div class="dialog-actions">
+          <button>Close / 閉じる</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="share-dialog" closedby="any" aria-labelledby="share-title">
       <h1 id="share-title">Share captions / 字幕を共有</h1>
